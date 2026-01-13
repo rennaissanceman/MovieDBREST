@@ -1,0 +1,100 @@
+@base = http://127.0.0.1:8000
+
+
+#############################################
+# 0) SEED (reset + dane testowe, ID = 1..3)
+#############################################
+
+### Seed database (zawsze na start)
+POST {{base}}/seed
+
+
+#############################################
+# ROOT / SMOKE TEST
+#############################################
+
+### Root endpoint
+GET {{base}}/
+
+
+#############################################
+# ACTORS (seed: actor_id = 1..3)
+#############################################
+
+### List actors (powinno zwrócić 3)
+GET {{base}}/actors
+
+### Get actor #1
+GET {{base}}/actors/1
+
+### Update actor #1
+PUT {{base}}/actors/1
+Content-Type: application/json
+
+{
+  "name": "Leonardo",
+  "surname": "DiCaprio-Updated"
+}
+
+
+#############################################
+# MOVIES (seed: movie_id = 1..3)
+#############################################
+
+### List movies (powinno zwrócić 3)
+GET {{base}}/movies
+
+### Get movie #1
+GET {{base}}/movies/1
+
+### Update movie #1
+PUT {{base}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Incepcja-Updated",
+  "director": "Christopher Nolan",
+  "year": 2010,
+  "description": "Zmieniony opis testowy."
+}
+
+
+#############################################
+# RELATIONS (many-to-many)
+#############################################
+
+### List actors for movie #1 (powinien zwrócić aktora #1)
+GET {{base}}/movies/1/actors
+
+### Duplicate assign (powinno zwrócić 409, bo relacja 1-1 jest już po seed)
+POST {{base}}/movies/1/actors/1
+
+
+#############################################
+# NEGATIVE TESTS
+#############################################
+
+### Actor not found (404)
+GET {{base}}/actors/999999
+
+### Movie not found (404)
+GET {{base}}/movies/999999
+
+### Validation error (422) – missing surname
+POST {{base}}/actors
+Content-Type: application/json
+
+{
+  "name": "TylkoImie"
+}
+
+
+#############################################
+# CLEANUP (opcjonalnie na koniec)
+#############################################
+
+### Delete ALL actors
+DELETE {{base}}/actors
+
+### Delete ALL movies
+DELETE {{base}}/movies
